@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6 h-full flex flex-col">
+    <div class="flex justify-between items-end shrink-0">
+        <div>
+            <h2 class="text-2xl font-bold">Hiring Pipeline</h2>
+            <p class="text-gray-400 text-sm">Kanban board for active candidate tracking.</p>
+        </div>
+        <button class="glass-btn text-sm py-2"><i class="fa-solid fa-plus mr-2"></i> New Job Posting</button>
+    </div>
+
+    <div class="flex gap-6 flex-1 overflow-x-auto pb-4 custom-scrollbar">
+        <div class="glass-panel p-4 min-w-[300px] flex flex-col gap-4 bg-white/5 border-t-4 border-t-cyan-400 rounded-t-none">
+            <div class="flex justify-between items-center font-semibold">
+                <span>Applied <span class="bg-white/10 px-2 py-0.5 rounded text-xs ml-2">24</span></span>
+                <i class="fa-solid fa-ellipsis"></i>
+            </div>
+            <div class="glass p-4 cursor-pointer hover:border-cyan-400 transition">
+                <p class="font-semibold text-white">Frontend Developer</p>
+                <p class="text-sm text-gray-400 mb-3">David Smith</p>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-500"><i class="fa-regular fa-clock"></i> 2 hrs ago</span>
+                    <span class="px-2 py-1 bg-white/10 rounded">Screening</span>
+                </div>
+            </div>
+            <div class="glass p-4 cursor-pointer hover:border-cyan-400 transition">
+                <p class="font-semibold text-white">UI/UX Designer</p>
+                <p class="text-sm text-gray-400 mb-3">Elena Rostova</p>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-gray-500"><i class="fa-regular fa-clock"></i> 1 day ago</span>
+                    <span class="px-2 py-1 bg-white/10 rounded">Review</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4 min-w-[300px] flex flex-col gap-4 bg-white/5 border-t-4 border-t-indigo-500 rounded-t-none">
+            <div class="flex justify-between items-center font-semibold">
+                <span>Interviewing <span class="bg-white/10 px-2 py-0.5 rounded text-xs ml-2">8</span></span>
+                <i class="fa-solid fa-ellipsis"></i>
+            </div>
+            <div class="glass p-4 cursor-pointer hover:border-indigo-400 transition">
+                <p class="font-semibold text-white">Backend Engineer</p>
+                <p class="text-sm text-gray-400 mb-3">Marcus Johnson</p>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-amber-400"><i class="fa-regular fa-calendar"></i> Today, 2:00 PM</span>
+                    <img src="https://ui-avatars.com/api/?name=Marcus&background=random" class="w-5 h-5 rounded-full">
+                </div>
+            </div>
+        </div>
+
+        <div class="glass-panel p-4 min-w-[300px] flex flex-col gap-4 bg-white/5 border-t-4 border-t-emerald-400 rounded-t-none">
+            <div class="flex justify-between items-center font-semibold">
+                <span>Offered <span class="bg-white/10 px-2 py-0.5 rounded text-xs ml-2">2</span></span>
+                <i class="fa-solid fa-ellipsis"></i>
+            </div>
+            <div class="glass p-4 cursor-pointer hover:border-emerald-400 transition border border-emerald-500/30">
+                <p class="font-semibold text-white">Marketing Director</p>
+                <p class="text-sm text-gray-400 mb-3">Sophie Taylor</p>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-emerald-400"><i class="fa-solid fa-check-circle"></i> Offer Sent</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

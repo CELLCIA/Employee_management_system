@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus EMS | Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="h-screen w-screen flex items-center justify-center">
+    <div class="bg-shapes"><div class="shape shape-1"></div><div class="shape shape-2"></div><div class="shape shape-3"></div></div>
+    
+    <div class="fixed top-4 right-4 z-50">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-box glass-panel px-4 py-3 mb-2 border-l-4 {% if category == 'success' %}border-green-500 text-green-400{% else %}border-red-500 text-red-400{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="w-full max-w-5xl grid grid-cols-1 md:grid-cols-2 gap-8 p-6 z-10">
+        <div class="glass hidden md:flex flex-col justify-center items-center p-10 text-center">
+            <h1 class="text-4xl font-bold mb-4 bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 to-indigo-400">Nexus EMS</h1>
+            <p class="text-gray-300 mb-8">Empower your enterprise with intelligent, futuristic employee management.</p>
+            <div class="w-64 h-64 rounded-full border-4 border-dashed border-indigo-500/30 flex items-center justify-center animate-spin" style="animation-duration: 15s;">
+                <i class="fa-solid fa-network-wired text-6xl text-cyan-400"></i>
+            </div>
+        </div>
+
+        <div class="glass p-10 flex flex-col justify-center relative">
+            <div class="absolute top-6 right-6 flex gap-2">
+                <a href="{{ url_for('auth.login') }}" class="text-sm font-medium text-white transition">Login</a>
+                <span class="text-gray-600">|</span>
+                <a href="{{ url_for('auth.register') }}" class="text-sm font-medium text-gray-500 hover:text-white transition">Register</a>
+            </div>
+            
+            <h2 class="text-3xl font-semibold mb-2 mt-4">Welcome Back</h2>
+            <p class="text-sm text-gray-400 mb-8">Sign in using your Username.</p>
+
+            <form method="POST" action="{{ url_for('auth.login') }}" class="space-y-5">
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">USERNAME</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-user absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="text" name="username" class="glass-input pl-11" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">PASSWORD</label>
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-3.5 text-gray-400"></i>
+                        <input type="password" id="password" name="password" class="glass-input pl-11 pr-11" required>
+                        <button type="button" id="toggle_pwd" class="absolute right-4 top-3.5 text-gray-400 hover:text-white"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                </div>
+                
+                <div class="flex justify-between items-center text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" name="remember" class="rounded border-gray-600 bg-gray-700 text-primary">
+                        <span class="text-gray-300">Remember me</span>
+                    </label>
+                    <a href="#" class="text-cyan-400 hover:text-cyan-300">Forgot Password?</a>
+                </div>
+
+                <button type="submit" class="glass-btn w-full mt-4">Authenticate System <i class="fa-solid fa-arrow-right ml-2"></i></button>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+from flask import Blueprint, render_template, request, redirect, url_for, flash
+from flask_login import login_required, current_user
+from utils.permissions import role_required
+from models.leave import db, LeaveRequest
+from datetime import datetime
+
+leave_bp = Blueprint('leave', __name__, url_prefix='/leave')
+
+@leave_bp.route('/', methods=['GET'])
+@login_required
+def leave_management():
+    if current_user.role.name in ['Admin', 'HR']:
+        requests = LeaveRequest.query.order_by(LeaveRequest.created_at.desc()).all()
+    else:
+        # Employees only see their own requests
+        # In a real app, emp_id would map directly to user, here using username for simplicity demo
+        requests = LeaveRequest.query.filter_by(name=current_user.username).order_by(LeaveRequest.created_at.desc()).all()
+    return render_template('leave_management.html', requests=requests)
+
+@leave_bp.route('/apply', methods=['POST'])
+@login_required
+def apply_leave():
+    emp_id = request.form.get('emp_id')
+    name = request.form.get('name')
+    dept = request.form.get('department')
+    contact = request.form.get('contact')
+    l_type = request.form.get('leave_type')
+    start = datetime.strptime(request.form.get('start_date'), '%Y-%m-%d').date()
+    end = datetime.strptime(request.form.get('end_date'), '%Y-%m-%d').date()
+    desc = request.form.get('description')
+    
+    new_leave = LeaveRequest(emp_id=emp_id, name=name, department=dept, contact=contact, leave_type=l_type, start_date=start, end_date=end, description=desc)
+    db.session.add(new_leave)
+    db.session.commit()
+    flash('Leave request submitted successfully.', 'success')
+    return redirect(url_for('leave.leave_management'))
+
+@leave_bp.route('/update/<int:id>/<action>', methods=['POST'])
+@login_required
+@role_required('Admin', 'HR')
+def update_leave(id, action):
+    leave_req = LeaveRequest.query.get_or_404(id)
+    if action == 'approve':
+        leave_req.status = 'Approved'
+    elif action == 'reject':
+        leave_req.status = 'Rejected'
+    
+    db.session.commit()
+    flash(f'Leave request {action}d.', 'success')
+    return redirect(url_for('leave.leave_management'))

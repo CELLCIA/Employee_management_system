@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Nexus EMS | Register</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="h-screen w-screen flex items-center justify-center">
+    <div class="bg-shapes"><div class="shape shape-1"></div><div class="shape shape-2"></div><div class="shape shape-3"></div></div>
+    
+    <div class="fixed top-4 right-4 z-50">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert-box glass-panel px-4 py-3 mb-2 border-l-4 {% if category == 'success' %}border-green-500 text-green-400{% else %}border-red-500 text-red-400{% endif %}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <div class="w-full max-w-lg p-6 z-10">
+        <div class="glass p-10 flex flex-col justify-center relative">
+            <div class="absolute top-6 right-6 flex gap-2">
+                <a href="{{ url_for('auth.login') }}" class="text-sm font-medium text-gray-500 hover:text-white transition">Login</a>
+                <span class="text-gray-600">|</span>
+                <a href="{{ url_for('auth.register') }}" class="text-sm font-medium text-white transition">Register</a>
+            </div>
+            
+            <h2 class="text-3xl font-semibold mb-2 mt-4">System Access</h2>
+            <p class="text-sm text-gray-400 mb-6">Register your enterprise ID.</p>
+
+            <form method="POST" action="{{ url_for('auth.register') }}" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">USERNAME</label>
+                    <input type="text" name="username" class="glass-input" required>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">EMAIL</label>
+                    <input type="email" name="email" class="glass-input" required>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">PASSWORD</label>
+                        <input type="password" name="password" class="glass-input" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-gray-400 mb-1">CONFIRM PASSWORD</label>
+                        <input type="password" name="confirm_password" class="glass-input" required>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">ROLE</label>
+                    <select id="role_id" name="role_id" class="glass-input" style="background-color: #1e1b4b;" required>
+                        <option value="" disabled selected>Select Role</option>
+                        {% for role in roles %}
+                        <option value="{{ role.id }}">{{ role.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div id="auth_id_container" class="hidden">
+                    <label id="auth_id_label" class="block text-xs font-medium text-cyan-400 mb-1">AUTHORIZATION ID</label>
+                    <input type="text" name="auth_id" class="glass-input border-cyan-500/50" placeholder="e.g. ADM001, HR001, EMP001">
+                </div>
+
+                <button type="submit" class="glass-btn w-full mt-2">Create Account</button>
+            </form>
+        </div>
+    </div>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

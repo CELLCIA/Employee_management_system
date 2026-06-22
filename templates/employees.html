@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6">
+    <div class="flex justify-between items-end">
+        <div>
+            <h2 class="text-2xl font-bold">Employee Directory</h2>
+            <p class="text-gray-400 text-sm">Manage staff records, roles, and profiles.</p>
+        </div>
+        <button onclick="openModal('addEmployeeModal')" class="glass-btn text-sm py-2"><i class="fa-solid fa-plus mr-2"></i> Add Employee</button>
+    </div>
+
+    <div class="glass-panel p-1">
+        <form method="GET" action="{{ url_for('emp.list_employees') }}" class="p-4 border-b border-white/10 flex justify-between items-center gap-4">
+            <div class="flex gap-3 w-2/3">
+                <input type="text" name="search" value="{{ search_query or '' }}" placeholder="Search by name or ID..." class="glass-input text-sm py-2">
+                <select name="department" class="glass-input text-sm py-2 w-48 appearance-none" style="background-color:#1e1b4b" onchange="this.form.submit()">
+                    <option>All Departments</option>
+                    {% for dept in departments %}
+                        <option value="{{ dept }}" {% if current_dept == dept %}selected{% endif %}>{{ dept }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="px-4 py-2 rounded glass text-sm bg-indigo-500/50 hover:bg-indigo-500 text-white transition">Filter <i class="fa-solid fa-filter ml-1"></i></button>
+        </form>
+        
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead>
+                    <tr class="text-gray-400 font-medium">
+                        <th class="p-4">Employee</th>
+                        <th class="p-4">ID / Role</th>
+                        <th class="p-4">Department</th>
+                        <th class="p-4">Added On</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for emp in employees %}
+                    <tr>
+                        <td class="p-4 flex items-center gap-3">
+                            <img src="https://ui-avatars.com/api/?name={{ emp.name | replace(' ', '+') }}&background=random&color=fff" class="w-10 h-10 rounded-full">
+                            <div>
+                                <p class="font-semibold text-white">{{ emp.name }}</p>
+                            </div>
+                        </td>
+                        <td class="p-4">
+                            <p class="font-medium text-gray-200">{{ emp.emp_id }}</p>
+                            <p class="text-xs text-gray-400">{{ emp.role_title }}</p>
+                        </td>
+                        <td class="p-4">{{ emp.department }}</td>
+                        <td class="p-4 text-gray-400">{{ emp.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td class="p-4 text-right space-x-3">
+                            <form method="POST" action="{{ url_for('emp.delete_employee', id=emp.id) }}" class="inline" onsubmit="return confirm('Delete this employee?');">
+                                <button type="submit" class="text-red-400 hover:text-red-300"><i class="fa-regular fa-trash-can"></i></button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="5" class="p-8 text-center text-gray-500">No employees found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<div id="addEmployeeModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center">
+    <div class="glass-panel p-8 w-full max-w-md relative">
+        <button onclick="closeModal('addEmployeeModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
+        <h3 class="text-2xl font-bold mb-6 text-white">Add Employee</h3>
+        <form method="POST" action="{{ url_for('emp.add_employee') }}" class="space-y-4">
+            <div>
+                <label class="block text-xs font-medium text-gray-400 mb-1">FULL NAME</label>
+                <input type="text" name="name" class="glass-input" required>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-400 mb-1">EMPLOYEE ID</label>
+                <input type="text" name="emp_id" class="glass-input" required>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-400 mb-1">ROLE TITLE</label>
+                <input type="text" name="role_title" class="glass-input" required>
+            </div>
+            <div>
+                <label class="block text-xs font-medium text-gray-400 mb-1">DEPARTMENT</label>
+                <input type="text" name="department" class="glass-input" required>
+            </div>
+            <div class="flex gap-4 mt-6">
+                <button type="button" onclick="closeModal('addEmployeeModal')" class="w-1/2 glass py-2 rounded-lg text-gray-300 hover:text-white">Cancel</button>
+                <button type="submit" class="w-1/2 glass-btn">Save Record</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
