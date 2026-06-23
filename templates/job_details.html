@@ -1,0 +1,80 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="space-y-6 h-full flex flex-col">
+    <div class="glass-panel p-6">
+        <a href="{{ url_for('recruit.recruitment_dashboard') }}" class="text-sm text-cyan-400 hover:text-cyan-300 mb-4 inline-block"><i class="fa-solid fa-arrow-left mr-2"></i> Back to Jobs</a>
+        <div class="flex justify-between items-start mt-2">
+            <div>
+                <h2 class="text-3xl font-bold text-white">{{ job.title }}</h2>
+                <p class="text-gray-400 mt-1"><i class="fa-solid fa-building mr-2"></i> {{ job.area }} | <i class="fa-solid fa-money-bill ml-2 mr-2"></i> {{ job.salary }}</p>
+            </div>
+            <div class="text-right">
+                <span class="bg-cyan-500/20 text-cyan-400 px-4 py-2 rounded-full text-lg font-bold block mb-1">{{ job.seats }} Seat(s) Left</span>
+            </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/10 text-gray-300 text-sm">
+            <h4 class="font-bold mb-2">Job Description</h4>
+            <p>{{ job.description }}</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('recruit.apply', job_id=job.id) }}" class="mt-6 flex gap-3 border border-white/5 p-3 rounded-lg bg-black/20 w-fit">
+            <input type="text" name="name" placeholder="Candidate Name" class="glass-input text-xs py-2" required>
+            <input type="email" name="email" placeholder="Email" class="glass-input text-xs py-2" required>
+            <button type="submit" class="glass py-2 px-4 text-xs hover:text-white">Simulate Application</button>
+        </form>
+    </div>
+
+    <div class="glass-panel p-1 flex-1 overflow-hidden flex flex-col">
+        <h3 class="font-bold text-sm p-4 border-b border-white/10 text-gray-300">APPLICANT PIPELINE</h3>
+        <div class="overflow-y-auto flex-1 custom-scrollbar">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead>
+                    <tr class="text-gray-400 font-medium">
+                        <th class="p-4">Applicant Name</th>
+                        <th class="p-4">Status</th>
+                        <th class="p-4 text-right">Actions / Scheduling</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applicants %}
+                    <tr>
+                        <td class="p-4 font-semibold text-white">{{ app.name }}<br><span class="text-xs font-normal text-gray-400">{{ app.email }}</span></td>
+                        <td class="p-4">
+                            {% if app.status == 'Offered' %}<span class="px-2 py-1 rounded badge-success">{{ app.status }}</span>
+                            {% elif app.status == 'Selected by HR' %}<span class="px-2 py-1 rounded bg-purple-500/20 text-purple-400">{{ app.status }}</span>
+                            {% elif app.status == 'Interview Scheduled' %}<span class="px-2 py-1 rounded bg-amber-500/20 text-amber-400">{{ app.status }}</span>
+                            {% else %}<span class="px-2 py-1 rounded badge-warning">{{ app.status }}</span>{% endif %}
+                        </td>
+                        <td class="p-4 text-right">
+                            {% if app.status == 'Applied' %}
+                            <button onclick="document.getElementById('scheduleModal-{{app.id}}').classList.remove('hidden')" class="glass py-1 px-3 text-xs text-amber-400 hover:bg-amber-500/20 rounded">Schedule Interview</button>
+                            
+                            <div id="scheduleModal-{{app.id}}" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center text-left">
+                                <div class="glass-panel p-6 w-full max-w-sm relative">
+                                    <button onclick="document.getElementById('scheduleModal-{{app.id}}').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+                                    <h3 class="text-lg font-bold mb-4 text-white">Assign Interviewer</h3>
+                                    <form method="POST" action="{{ url_for('recruit.schedule_interview', id=app.id) }}">
+                                        <label class="block text-xs text-gray-400 mb-1">SELECT HR REP</label>
+                                        <select name="hr_emp_id" class="glass-input mb-4" style="background-color: #1e1b4b;" required>
+                                            {% for hr in hrs %}<option value="{{ hr.emp_id }}">{{ hr.name }} ({{ hr.emp_id }})</option>{% endfor %}
+                                        </select>
+                                        <div class="grid grid-cols-2 gap-4 mb-4">
+                                            <div><label class="block text-xs text-gray-400 mb-1">DATE</label><input type="date" name="date" class="glass-input" style="color-scheme: dark;" required></div>
+                                            <div><label class="block text-xs text-gray-400 mb-1">TIME</label><input type="time" name="time" class="glass-input" style="color-scheme: dark;" required></div>
+                                        </div>
+                                        <button type="submit" class="w-full glass-btn py-2">Notify HR & Schedule</button>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="3" class="p-8 text-center text-gray-500">No applicants yet.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

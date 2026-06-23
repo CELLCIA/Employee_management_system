@@ -10,6 +10,7 @@ class Announcement(db.Model):
     target_value = db.Column(db.String(100))
     sender_name = db.Column(db.String(100), nullable=False)
     is_read = db.Column(db.Boolean, default=False)
+    sender_is_read = db.Column(db.Boolean, default=True) # Tracks if sender read the replies
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     replies = db.relationship('AnnouncementReply', backref='announcement', lazy=True)
 

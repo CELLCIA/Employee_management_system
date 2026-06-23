@@ -49,15 +49,22 @@
                             {% elif req.status == 'Rejected' %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-danger">Rejected</span>
                             {% else %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-warning">Pending</span>{% endif %}
                         </td>
+                        
                         {% if current_user.role.name in ['Admin', 'HR'] and view_type != 'my_data' %}
                         <td class="p-4 text-right space-x-2">
+                            {% set is_hr_leave = (req.department == 'HR') %}
+                            
                             {% if req.status == 'Pending' %}
-                            <form method="POST" action="{{ url_for('leave.update_leave', id=req.id, action='approve') }}" class="inline">
-                                <button type="submit" class="px-3 py-1 bg-green-500/20 text-green-400 rounded hover:bg-green-500/40 transition"><i class="fa-solid fa-check"></i></button>
-                            </form>
-                            <form method="POST" action="{{ url_for('leave.update_leave', id=req.id, action='reject') }}" class="inline">
-                                <button type="submit" class="px-3 py-1 bg-red-500/20 text-red-400 rounded hover:bg-red-500/40 transition"><i class="fa-solid fa-xmark"></i></button>
-                            </form>
+                                {% if (current_user.role.name == 'Admin' and is_hr_leave) or (current_user.role.name == 'HR' and not is_hr_leave) %}
+                                <form method="POST" action="{{ url_for('leave.update_leave', id=req.id, action='approve') }}" class="inline">
+                                    <button type="submit" class="px-3 py-1 bg-green-500/20 text-green-400 rounded hover:bg-green-500/40 transition"><i class="fa-solid fa-check"></i></button>
+                                </form>
+                                <form method="POST" action="{{ url_for('leave.update_leave', id=req.id, action='reject') }}" class="inline">
+                                    <button type="submit" class="px-3 py-1 bg-red-500/20 text-red-400 rounded hover:bg-red-500/40 transition"><i class="fa-solid fa-xmark"></i></button>
+                                </form>
+                                {% else %}
+                                <span class="text-xs text-gray-500 italic border border-gray-600 px-2 py-1 rounded">No Permission</span>
+                                {% endif %}
                             {% endif %}
                         </td>
                         {% endif %}
@@ -77,24 +84,12 @@
         <h3 class="text-2xl font-bold mb-6 text-white">Apply for Leave</h3>
         <form method="POST" action="{{ url_for('leave.apply_leave') }}" class="space-y-4">
             <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">EMPLOYEE ID</label>
-                    <input type="text" name="emp_id" class="glass-input" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">NAME</label>
-                    <input type="text" name="name" value="{{ current_user.username }}" class="glass-input" required>
-                </div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">EMPLOYEE ID</label><input type="text" name="emp_id" class="glass-input" required></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">NAME</label><input type="text" name="name" value="{{ current_user.username }}" class="glass-input" required></div>
             </div>
             <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">DEPARTMENT</label>
-                    <input type="text" name="department" class="glass-input" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">CONTACT NUMBER</label>
-                    <input type="text" name="contact" class="glass-input" required>
-                </div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">DEPARTMENT</label><input type="text" name="department" class="glass-input" required></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">CONTACT NUMBER</label><input type="text" name="contact" class="glass-input" required></div>
             </div>
             <div>
                 <label class="block text-xs font-medium text-gray-400 mb-1">LEAVE TYPE</label>
@@ -105,19 +100,10 @@
                 </select>
             </div>
             <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">START DATE</label>
-                    <input type="date" name="start_date" class="glass-input" style="color-scheme: dark;" required>
-                </div>
-                <div>
-                    <label class="block text-xs font-medium text-gray-400 mb-1">END DATE</label>
-                    <input type="date" name="end_date" class="glass-input" style="color-scheme: dark;" required>
-                </div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">START DATE</label><input type="date" name="start_date" class="glass-input" style="color-scheme: dark;" required></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">END DATE</label><input type="date" name="end_date" class="glass-input" style="color-scheme: dark;" required></div>
             </div>
-            <div>
-                <label class="block text-xs font-medium text-gray-400 mb-1">DESCRIPTION</label>
-                <textarea name="description" rows="3" class="glass-input" required></textarea>
-            </div>
+            <div><label class="block text-xs font-medium text-gray-400 mb-1">DESCRIPTION</label><textarea name="description" rows="3" class="glass-input" required></textarea></div>
             <div class="flex gap-4 mt-6">
                 <button type="button" onclick="closeModal('applyLeaveModal')" class="w-1/2 glass py-2 rounded-lg text-gray-300 hover:text-white">Cancel</button>
                 <button type="submit" class="w-1/2 glass-btn">Submit Request</button>

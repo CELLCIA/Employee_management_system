@@ -12,10 +12,14 @@ def notifications():
     my_dept = my_emp.department if my_emp else ''
     my_id = current_user.auth_code_used
 
-    # Mark direct notifications to me as read when I open this page
+    # 1. Mark direct notifications to me as read
     unread_direct = Announcement.query.filter_by(target_type='Employee', target_value=my_id, is_read=False).all()
-    for u in unread_direct:
-        u.is_read = True
+    for u in unread_direct: u.is_read = True
+        
+    # 2. Mark replies to my announcements as read
+    my_announcements = Announcement.query.filter_by(sender_name=current_user.username, sender_is_read=False).all()
+    for a in my_announcements: a.sender_is_read = True
+        
     db.session.commit()
 
     announcements = Announcement.query.filter(
@@ -45,6 +49,11 @@ def post_announcement():
 @login_required
 def reply(id):
     new_reply = AnnouncementReply(announcement_id=id, sender_name=current_user.username, message=request.form.get('message'))
+    
+    # Notify the original sender that a new reply has arrived
+    announcement = Announcement.query.get(id)
+    announcement.sender_is_read = False
+    
     db.session.add(new_reply)
     db.session.commit()
     flash('Reply posted.', 'success')

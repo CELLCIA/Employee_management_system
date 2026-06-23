@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_required, current_user
 from utils.permissions import role_required
 from models.leave import db, LeaveRequest
+from models.employee import Employee
 from datetime import datetime
 
 leave_bp = Blueprint('leave', __name__, url_prefix='/leave')
@@ -11,11 +12,9 @@ leave_bp = Blueprint('leave', __name__, url_prefix='/leave')
 def leave_management():
     view_type = request.args.get('view')
     
-    # If Admin, or HR looking at team view
     if current_user.role.name in ['Admin', 'HR'] and view_type != 'my_data':
         requests = LeaveRequest.query.order_by(LeaveRequest.created_at.desc()).all()
     else:
-        # Employee view OR HR clicking "My Data"
         requests = LeaveRequest.query.filter_by(name=current_user.username).order_by(LeaveRequest.created_at.desc()).all()
         
     return render_template('leave_management.html', requests=requests, view_type=view_type)
@@ -43,6 +42,20 @@ def apply_leave():
 @role_required('Admin', 'HR')
 def update_leave(id, action):
     leave_req = LeaveRequest.query.get_or_404(id)
+    
+    # Check if applicant is HR
+    emp = Employee.query.filter_by(emp_id=leave_req.emp_id).first()
+    is_hr_leave = (emp and emp.department == 'HR') or leave_req.department == 'HR'
+
+    # STRICT LEAVE APPROVAL LOGIC
+    if current_user.role.name == 'Admin' and not is_hr_leave:
+        flash('Admins can only approve HR leaves. HR must approve employee leaves.', 'danger')
+        return redirect(url_for('leave.leave_management'))
+        
+    if current_user.role.name == 'HR' and is_hr_leave:
+        flash('HR cannot approve their own leaves. Admin must approve HR leaves.', 'danger')
+        return redirect(url_for('leave.leave_management'))
+
     if action == 'approve':
         leave_req.status = 'Approved'
     elif action == 'reject':
