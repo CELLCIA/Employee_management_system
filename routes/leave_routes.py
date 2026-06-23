@@ -9,13 +9,16 @@ leave_bp = Blueprint('leave', __name__, url_prefix='/leave')
 @leave_bp.route('/', methods=['GET'])
 @login_required
 def leave_management():
-    if current_user.role.name in ['Admin', 'HR']:
+    view_type = request.args.get('view')
+    
+    # If Admin, or HR looking at team view
+    if current_user.role.name in ['Admin', 'HR'] and view_type != 'my_data':
         requests = LeaveRequest.query.order_by(LeaveRequest.created_at.desc()).all()
     else:
-        # Employees only see their own requests
-        # In a real app, emp_id would map directly to user, here using username for simplicity demo
+        # Employee view OR HR clicking "My Data"
         requests = LeaveRequest.query.filter_by(name=current_user.username).order_by(LeaveRequest.created_at.desc()).all()
-    return render_template('leave_management.html', requests=requests)
+        
+    return render_template('leave_management.html', requests=requests, view_type=view_type)
 
 @leave_bp.route('/apply', methods=['POST'])
 @login_required

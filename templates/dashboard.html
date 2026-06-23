@@ -1,66 +1,73 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="space-y-6">
+<div id="dashboard-content" class="space-y-6 bg-[#0f172a] p-4 rounded-xl">
     <div class="flex justify-between items-end">
         <div>
-            <h2 class="text-2xl font-bold">Enterprise Overview</h2>
+            <h2 class="text-2xl font-bold text-white">Enterprise Overview</h2>
             <p class="text-gray-400 text-sm">Real-time metrics for current operational status.</p>
         </div>
-        <button class="glass-btn text-sm py-2"><i class="fa-solid fa-download mr-2"></i> Export Report</button>
+        <button onclick="exportPDF()" class="glass-btn text-sm py-2" data-html2canvas-ignore><i class="fa-solid fa-download mr-2"></i> Export Report</button>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div class="glass-panel p-5 flex items-center justify-between">
             <div>
                 <p class="text-xs text-gray-400 font-medium mb-1">TOTAL EMPLOYEES</p>
-                <h3 class="text-3xl font-bold">{{ total_emps }}</h3>
-                <p class="text-xs text-emerald-400 mt-2"><i class="fa-solid fa-arrow-up mr-1"></i> Up to date</p>
+                <h3 class="text-3xl font-bold text-white">{{ total_emps }}</h3>
+                <p class="text-xs text-emerald-400 mt-2"><i class="fa-solid fa-check mr-1"></i> Live Database Sync</p>
             </div>
             <div class="w-12 h-12 rounded-full bg-indigo-500/20 flex items-center justify-center text-indigo-400 text-xl"><i class="fa-solid fa-users"></i></div>
         </div>
         <div class="glass-panel p-5 flex items-center justify-between">
             <div>
                 <p class="text-xs text-gray-400 font-medium mb-1">ATTENDANCE RATE</p>
-                <h3 class="text-3xl font-bold">{{ active_rate }}%</h3>
-                <p class="text-xs text-emerald-400 mt-2"><i class="fa-solid fa-arrow-up mr-1"></i> +0.8% from yesterday</p>
+                <h3 class="text-3xl font-bold text-white">{{ active_rate }}%</h3>
+                <p class="text-xs text-gray-400 mt-2">Adjusted for active leaves</p>
             </div>
             <div class="w-12 h-12 rounded-full bg-cyan-500/20 flex items-center justify-center text-cyan-400 text-xl"><i class="fa-solid fa-user-check"></i></div>
         </div>
         <div class="glass-panel p-5 flex items-center justify-between">
             <div>
                 <p class="text-xs text-gray-400 font-medium mb-1">PENDING LEAVES</p>
-                <h3 class="text-3xl font-bold">{{ pending_leaves }}</h3>
+                <h3 class="text-3xl font-bold text-white">{{ pending_leaves }}</h3>
                 <p class="text-xs text-amber-400 mt-2">Requires Action</p>
             </div>
             <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center text-amber-400 text-xl"><i class="fa-solid fa-calendar-minus"></i></div>
-        </div>
-        <div class="glass-panel p-5 flex items-center justify-between">
-            <div>
-                <p class="text-xs text-gray-400 font-medium mb-1">OPEN POSITIONS</p>
-                <h3 class="text-3xl font-bold">{{ open_positions }}</h3>
-                <p class="text-xs text-gray-400 mt-2">Active recruitment</p>
-            </div>
-            <div class="w-12 h-12 rounded-full bg-purple-500/20 flex items-center justify-center text-purple-400 text-xl"><i class="fa-solid fa-briefcase"></i></div>
         </div>
     </div>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div class="glass-panel p-5 col-span-2">
-            <h3 class="font-semibold mb-4 text-sm tracking-wide">EMPLOYEE GROWTH TREND</h3>
+            <h3 class="font-semibold mb-4 text-sm tracking-wide text-white">EMPLOYEE GROWTH TREND</h3>
             <div class="w-full h-64"><canvas id="growthChart"></canvas></div>
         </div>
         <div class="glass-panel p-5">
-            <h3 class="font-semibold mb-4 text-sm tracking-wide">DEPARTMENT DISTRIBUTION</h3>
+            <h3 class="font-semibold mb-4 text-sm tracking-wide text-white">DEPARTMENT DISTRIBUTION</h3>
             <div class="w-full h-64 flex justify-center"><canvas id="deptChart"></canvas></div>
         </div>
     </div>
 </div>
 {% endblock %}
 {% block scripts %}
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 <script>
+    function exportPDF() {
+        const element = document.getElementById('dashboard-content');
+        const opt = {
+            margin: 0.5, filename: 'Enterprise_Analytics_Report.pdf', image: { type: 'jpeg', quality: 0.98 },
+            html2canvas: { scale: 2, backgroundColor: '#0f172a' }, jsPDF: { unit: 'in', format: 'a4', orientation: 'landscape' }
+        };
+        html2pdf().set(opt).from(element).save();
+    }
+
     Chart.defaults.color = '#94a3b8';
     Chart.defaults.font.family = "'Inter', sans-serif";
     
+    const growthLabels = {{ growth_labels | tojson }};
+    const growthCounts = {{ growth_counts | tojson }};
+    const deptLabels = {{ dept_labels | tojson }};
+    const deptCounts = {{ dept_counts | tojson }};
+
     const ctxGrowth = document.getElementById('growthChart').getContext('2d');
     let gradient = ctxGrowth.createLinearGradient(0, 0, 0, 400);
     gradient.addColorStop(0, 'rgba(79, 70, 229, 0.5)');
@@ -68,29 +75,18 @@
     new Chart(ctxGrowth, {
         type: 'line',
         data: {
-            labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul'],
-            datasets: [{
-                label: 'Total Headcount',
-                data: [980, 1020, 1050, 1090, 1100, 1140, {{ total_emps }}],
-                borderColor: '#4F46E5', backgroundColor: gradient, borderWidth: 2, fill: true, tension: 0.4,
-                pointBackgroundColor: '#06B6D4', pointBorderColor: '#fff', pointRadius: 4,
-            }]
+            labels: growthLabels,
+            datasets: [{ label: 'Total Headcount', data: growthCounts, borderColor: '#4F46E5', backgroundColor: gradient, borderWidth: 2, fill: true, tension: 0.4, pointBackgroundColor: '#06B6D4', pointRadius: 4 }]
         },
-        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
-            scales: { y: { beginAtZero: false, grid: { color: 'rgba(255, 255, 255, 0.05)' } }, x: { grid: { display: false } } }
-        }
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' } }, x: { grid: { display: false } } } }
     });
 
     const ctxDept = document.getElementById('deptChart').getContext('2d');
     new Chart(ctxDept, {
         type: 'doughnut',
         data: {
-            labels: ['Engineering', 'Sales', 'Support', 'Design', 'HR'],
-            datasets: [{
-                data: [45, 25, 15, 10, 5],
-                backgroundColor: ['#4F46E5', '#06B6D4', '#8B5CF6', '#ec4899', '#10b981'],
-                borderWidth: 0, hoverOffset: 4
-            }]
+            labels: deptLabels,
+            datasets: [{ data: deptCounts, backgroundColor: ['#4F46E5', '#06B6D4', '#8B5CF6', '#ec4899', '#10b981'], borderWidth: 0, hoverOffset: 4 }]
         },
         options: { responsive: true, maintainAspectRatio: false, cutout: '75%', plugins: { legend: { position: 'bottom' } } }
     });

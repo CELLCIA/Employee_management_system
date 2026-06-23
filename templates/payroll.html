@@ -1,10 +1,134 @@
 {% extends 'base.html' %}
 {% block content %}
-<div class="h-full flex items-center justify-center">
-    <div class="glass-panel p-20 text-center flex flex-col items-center justify-center w-full max-w-3xl">
-        <i class="fa-solid fa-file-invoice-dollar text-6xl text-emerald-400 mb-4 opacity-50"></i>
-        <h2 class="text-2xl font-bold">Payroll Systems</h2>
-        <p class="text-gray-400 mt-2 text-lg">Financial dashboards and payslip generation go here.</p>
+<div class="space-y-6">
+    <div class="flex justify-between items-end">
+        <div>
+            <h2 class="text-2xl font-bold">Payroll History</h2>
+            <p class="text-gray-400 text-sm">Monthly salary generation and approval status.</p>
+        </div>
     </div>
+
+    {% if current_user.role.name == 'Admin' %}
+    <form method="GET" action="{{ url_for('payroll.manage_payroll') }}" class="glass-panel p-6 flex gap-4 items-end bg-black/20">
+        <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">SELECT MONTH</label>
+            <select name="month" class="glass-input" style="background-color: #1e1b4b;">
+                <option value="January" {% if selected_month == 'January' %}selected{% endif %}>January</option>
+                <option value="February" {% if selected_month == 'February' %}selected{% endif %}>February</option>
+                <option value="March" {% if selected_month == 'March' %}selected{% endif %}>March</option>
+                <option value="April" {% if selected_month == 'April' %}selected{% endif %}>April</option>
+                <option value="May" {% if selected_month == 'May' %}selected{% endif %}>May</option>
+                <option value="June" {% if selected_month == 'June' %}selected{% endif %}>June</option>
+            </select>
+        </div>
+        <div>
+            <label class="block text-xs font-medium text-gray-400 mb-1">SELECT YEAR</label>
+            <input type="number" name="year" value="{{ selected_year }}" class="glass-input" style="background-color: #1e1b4b;">
+        </div>
+        <button type="submit" class="glass-btn"><i class="fa-solid fa-eye mr-2"></i> View Payroll Month</button>
+    </form>
+
+    <div class="grid grid-cols-2 gap-4">
+        <div class="glass-panel p-5 flex items-center justify-between border-l-4 border-emerald-500">
+            <div><p class="text-xs text-gray-400 font-medium mb-1">APPROVED ({{ selected_month }})</p><h3 class="text-3xl font-bold text-emerald-400">{{ approved_count }}</h3></div>
+            <i class="fa-solid fa-check-circle text-4xl text-emerald-500/20"></i>
+        </div>
+        <div class="glass-panel p-5 flex items-center justify-between border-l-4 border-amber-500">
+            <div><p class="text-xs text-gray-400 font-medium mb-1">PENDING ({{ selected_month }})</p><h3 class="text-3xl font-bold text-amber-400">{{ pending_count }}</h3></div>
+            <i class="fa-solid fa-clock text-4xl text-amber-500/20"></i>
+        </div>
+    </div>
+
+    <div class="glass-panel p-6 flex gap-4 items-center border border-emerald-500/30">
+        <form method="POST" action="{{ url_for('payroll.approve_payment') }}" class="flex gap-4 items-end w-full">
+            <input type="hidden" name="month" value="{{ selected_month }}">
+            <input type="hidden" name="year" value="{{ selected_year }}">
+            <div class="w-1/3">
+                <label class="block text-xs font-medium text-gray-400 mb-1">DEPARTMENT TO PAY</label>
+                <select name="department" class="glass-input" style="background-color: #1e1b4b;" required>
+                    <option value="ALL">All Departments</option>
+                    {% for dept in departments %}<option value="{{ dept }}">{{ dept }}</option>{% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="glass bg-emerald-500/20 text-emerald-400 px-6 py-3 rounded-lg hover:bg-emerald-500/40 font-bold">Approve Payment</button>
+        </form>
+    </div>
+
+    <div class="glass-panel p-1">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead>
+                    <tr class="text-gray-400 font-medium">
+                        <th class="p-4">Emp ID</th>
+                        <th class="p-4">Name</th>
+                        <th class="p-4">Salary</th>
+                        <th class="p-4">Period</th>
+                        <th class="p-4">Status</th>
+                        <th class="p-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td class="p-4 font-medium text-white">{{ rec.employee.emp_id }}</td>
+                        <td class="p-4">{{ rec.employee.name }}</td>
+                        <td class="p-4 text-emerald-400 font-semibold">${{ rec.amount }}</td>
+                        <td class="p-4 text-gray-300">{{ rec.month }} {{ rec.year }}</td>
+                        <td class="p-4">
+                            {% if rec.status == 'Approved' %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-success">Approved</span>
+                            {% else %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-warning">Pending</span>{% endif %}
+                        </td>
+                        <td class="p-4 text-right">
+                            <button onclick="document.getElementById('editSalModal-{{ rec.employee.id }}').classList.remove('hidden')" class="text-blue-400"><i class="fa-solid fa-pen-to-square"></i> Base Salary</button>
+                        </td>
+                    </tr>
+                    
+                    <div id="editSalModal-{{ rec.employee.id }}" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center text-left">
+                        <div class="glass-panel p-8 w-full max-w-sm relative">
+                            <button onclick="document.getElementById('editSalModal-{{ rec.employee.id }}').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
+                            <h3 class="text-xl font-bold mb-4 text-white">Edit Base Salary: {{ rec.employee.name }}</h3>
+                            <form method="POST" action="{{ url_for('payroll.edit_salary', id=rec.employee.id) }}">
+                                <input type="number" name="salary" value="{{ rec.employee.base_salary }}" class="glass-input mb-4" required>
+                                <button type="submit" class="w-full glass-btn">Update Global Salary</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% else %}
+    <div class="glass-panel p-1">
+        <h3 class="font-bold text-sm p-4 border-b border-white/10 text-gray-300">MY PAYROLL HISTORY</h3>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm whitespace-nowrap">
+                <thead>
+                    <tr class="text-gray-400 font-medium">
+                        <th class="p-4">Month</th>
+                        <th class="p-4">Year</th>
+                        <th class="p-4">Amount</th>
+                        <th class="p-4">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in my_records %}
+                    <tr>
+                        <td class="p-4 text-white font-semibold">{{ rec.month }}</td>
+                        <td class="p-4 text-gray-300">{{ rec.year }}</td>
+                        <td class="p-4 text-emerald-400 font-bold">${{ rec.amount }}</td>
+                        <td class="p-4">
+                            {% if rec.status == 'Approved' %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-success"><i class="fa-solid fa-check"></i> Disbursed</span>
+                            {% else %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-warning">Pending</span>{% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="p-8 text-center text-gray-500">No payroll history found.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
 </div>
 {% endblock %}

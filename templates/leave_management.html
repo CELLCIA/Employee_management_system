@@ -6,7 +6,16 @@
             <h2 class="text-2xl font-bold">Leave Management</h2>
             <p class="text-gray-400 text-sm">Holiday calendars and approval workflows.</p>
         </div>
-        <button onclick="openModal('applyLeaveModal')" class="glass-btn text-sm py-2"><i class="fa-solid fa-plus mr-2"></i> Apply Leave</button>
+        <div class="flex gap-3">
+            {% if current_user.role.name == 'HR' %}
+                {% if view_type == 'my_data' %}
+                <a href="{{ url_for('leave.leave_management') }}" class="glass py-2 px-4 rounded-lg text-sm text-gray-300 hover:text-white transition flex items-center"><i class="fa-solid fa-users mr-2"></i> Team Leaves</a>
+                {% else %}
+                <a href="{{ url_for('leave.leave_management', view='my_data') }}" class="glass py-2 px-4 rounded-lg text-sm text-cyan-400 hover:text-cyan-300 transition border border-cyan-500/30 flex items-center"><i class="fa-solid fa-user mr-2"></i> My Data</a>
+                {% endif %}
+            {% endif %}
+            <button onclick="openModal('applyLeaveModal')" class="glass-btn text-sm py-2"><i class="fa-solid fa-plus mr-2"></i> Apply Leave</button>
+        </div>
     </div>
 
     <div class="glass-panel p-1">
@@ -18,7 +27,7 @@
                         <th class="p-4">Leave Details</th>
                         <th class="p-4">Dates</th>
                         <th class="p-4">Status</th>
-                        {% if current_user.role.name in ['Admin', 'HR'] %}
+                        {% if current_user.role.name in ['Admin', 'HR'] and view_type != 'my_data' %}
                         <th class="p-4 text-right">Actions</th>
                         {% endif %}
                     </tr>
@@ -40,7 +49,7 @@
                             {% elif req.status == 'Rejected' %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-danger">Rejected</span>
                             {% else %}<span class="px-2 py-1 rounded-full text-xs font-semibold badge-warning">Pending</span>{% endif %}
                         </td>
-                        {% if current_user.role.name in ['Admin', 'HR'] %}
+                        {% if current_user.role.name in ['Admin', 'HR'] and view_type != 'my_data' %}
                         <td class="p-4 text-right space-x-2">
                             {% if req.status == 'Pending' %}
                             <form method="POST" action="{{ url_for('leave.update_leave', id=req.id, action='approve') }}" class="inline">

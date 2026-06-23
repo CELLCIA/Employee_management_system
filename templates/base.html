@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nexus EMS | Dashboard</title>
+    <title>Nexus EMS | Enterprise Operations</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
@@ -12,26 +12,19 @@
 </head>
 <body class="h-screen w-screen flex items-center justify-center">
 
-    <div class="bg-shapes">
-        <div class="shape shape-1"></div>
-        <div class="shape shape-2"></div>
-        <div class="shape shape-3"></div>
-    </div>
+    <div class="bg-shapes"><div class="shape shape-1"></div><div class="shape shape-2"></div><div class="shape shape-3"></div></div>
 
     <div class="fixed top-4 right-4 z-50">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% if messages %}
                 {% for category, message in messages %}
-                    <div class="alert-box glass-panel px-4 py-3 mb-2 border-l-4 {% if category == 'success' %}border-green-500 text-green-400{% else %}border-red-500 text-red-400{% endif %}">
-                        {{ message }}
-                    </div>
+                    <div class="alert-box glass-panel px-4 py-3 mb-2 border-l-4 {% if category == 'success' %}border-green-500 text-green-400{% else %}border-red-500 text-red-400{% endif %}">{{ message }}</div>
                 {% endfor %}
             {% endif %}
         {% endwith %}
     </div>
 
     <div class="h-screen w-full flex overflow-hidden z-10 p-4 gap-4">
-        
         <aside class="glass w-64 flex flex-col h-full shrink-0 relative">
             <div class="p-6 border-b border-white/10 flex items-center gap-3">
                 <div class="w-8 h-8 rounded bg-gradient-to-br from-indigo-500 to-cyan-400 flex items-center justify-center font-bold shadow-lg">N</div>
@@ -58,14 +51,12 @@
                     <i class="fa-solid fa-calendar-alt w-5 text-center text-pink-400"></i> Leave Management
                 </a>
 
-                {% if current_user.role.name == 'Admin' %}
-                <a href="{{ url_for('dash.payroll') }}" class="nav-item w-full flex items-center gap-3 px-4 py-3 text-left text-sm text-gray-200">
+                <a href="{{ url_for('payroll.manage_payroll') }}" class="nav-item w-full flex items-center gap-3 px-4 py-3 text-left text-sm text-gray-200">
                     <i class="fa-solid fa-file-invoice-dollar w-5 text-center text-emerald-400"></i> Payroll
                 </a>
-                {% endif %}
                 
                 {% if current_user.role.name in ['Admin', 'HR'] %}
-                <a href="{{ url_for('dash.recruitment') }}" class="nav-item w-full flex items-center gap-3 px-4 py-3 text-left text-sm text-gray-200">
+                <a href="{{ url_for('recruit.recruitment_dashboard') }}" class="nav-item w-full flex items-center gap-3 px-4 py-3 text-left text-sm text-gray-200">
                     <i class="fa-solid fa-briefcase w-5 text-center text-amber-400"></i> Recruitment
                 </a>
                 <a href="{{ url_for('dash.reports') }}" class="nav-item w-full flex items-center gap-3 px-4 py-3 text-left text-sm text-gray-200">
@@ -91,10 +82,12 @@
                     <input type="text" placeholder="Search enterprise wide..." class="bg-transparent border-none text-sm text-white focus:outline-none w-full placeholder-gray-500">
                 </div>
                 <div class="flex items-center gap-5">
-                    <button class="relative text-gray-300 hover:text-white transition">
+                    <a href="{{ url_for('announce.notifications') }}" class="relative text-gray-300 hover:text-white transition">
                         <i class="fa-regular fa-bell text-xl"></i>
-                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-slate-900"></span>
-                    </button>
+                        {% if pending_notifs and pending_notifs > 0 %}
+                        <span class="absolute -top-1 -right-1 w-2.5 h-2.5 bg-red-500 rounded-full border-2 border-slate-900 animate-pulse"></span>
+                        {% endif %}
+                    </a>
                     <div class="h-8 w-px bg-white/10"></div>
                     <div class="flex items-center gap-3 cursor-pointer">
                         <div class="text-right hidden md:block">
@@ -105,7 +98,6 @@
                     </div>
                 </div>
             </header>
-
             <div class="flex-1 overflow-y-auto custom-scrollbar pr-2 pb-4">
                 {% block content %}{% endblock %}
             </div>

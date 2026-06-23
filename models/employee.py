@@ -9,3 +9,7 @@ class Employee(db.Model):
     role_title = db.Column(db.String(100), nullable=False)
     department = db.Column(db.String(100), nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+    is_registered = db.Column(db.Boolean, default=False)
+    base_salary = db.Column(db.Integer, default=50000)
+    
+    payroll_history = db.relationship('PayrollRecord', backref='employee', lazy=True)
