@@ -4,67 +4,32 @@
     <div class="flex justify-between items-end shrink-0">
         <div>
             <h2 class="text-2xl font-bold">Hiring Pipeline</h2>
-            <p class="text-gray-400 text-sm">Post jobs, schedule interviews (with auto-email), and manage selected candidates.</p>
+            <p class="text-gray-400 text-sm">Post jobs, manage applicants, and send direct candidate emails.</p>
         </div>
         {% if current_user.role.name == 'Admin' %}
-        <button onclick="openModal('postJobModal')" class="glass-btn text-sm py-2"><i class="fa-solid fa-plus mr-2"></i> Post New Job</button>
+        <div class="flex gap-3">
+            <button onclick="openModal('sendOfferModal')" class="glass-btn text-sm py-2 !bg-emerald-500/20 text-emerald-400 border border-emerald-500/50 hover:bg-emerald-500/40 shadow-lg"><i class="fa-solid fa-envelope mr-2"></i> Send Offer</button>
+            <button onclick="openModal('postJobModal')" class="glass-btn text-sm py-2"><i class="fa-solid fa-plus mr-2"></i> Post New Job</button>
+        </div>
         {% endif %}
     </div>
 
     {% if current_user.role.name == 'Admin' %}
-    <!-- Admin View: Glassmorphism Framecards -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {% for job in jobs %}
-        <div class="glass-panel p-6 shadow-xl relative border border-white/5">
+        <a href="{{ url_for('recruit.job_details', id=job.id) }}" class="glass-panel p-6 shadow-xl relative block hover:border-cyan-400 transition transform hover:-translate-y-1">
             <div class="flex justify-between items-start mb-4">
                 <h3 class="text-xl font-bold text-white">{{ job.title }}</h3>
                 <span class="bg-cyan-500/20 text-cyan-400 px-3 py-1 rounded-full text-xs font-bold">{{ job.seats }} Seat(s) Left</span>
             </div>
             <p class="text-sm text-gray-400 mb-2"><i class="fa-solid fa-building mr-2"></i> {{ job.area }}</p>
-            <p class="text-sm text-emerald-400 mb-4"><i class="fa-solid fa-money-bill mr-2"></i> {{ job.salary }}</p>
-            <div class="border-t border-white/10 pt-4 mt-2">
-                <button onclick="document.getElementById('scheduleDirectModal-{{job.id}}').classList.remove('hidden')" class="w-full glass bg-amber-500/10 text-amber-400 hover:bg-amber-500/30 py-2 rounded font-bold text-sm transition">
-                    <i class="fa-solid fa-calendar mr-2"></i> Schedule Interview
-                </button>
-            </div>
-            
-            <!-- Direct Schedule Modal for this Card -->
-            <div id="scheduleDirectModal-{{job.id}}" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center">
-                <div class="glass-panel p-8 w-full max-w-lg relative">
-                    <button onclick="document.getElementById('scheduleDirectModal-{{job.id}}').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
-                    <h3 class="text-xl font-bold mb-2 text-white">Schedule Interview: {{ job.title }}</h3>
-                    <p class="text-xs text-gray-400 mb-6">This will automatically email the candidate and alert HR.</p>
-                    
-                    <form method="POST" action="{{ url_for('recruit.schedule_direct', job_id=job.id) }}" class="space-y-4">
-                        <div class="grid grid-cols-2 gap-4">
-                            <div><label class="block text-xs font-medium text-gray-400 mb-1">CANDIDATE NAME</label><input type="text" name="name" class="glass-input" required></div>
-                            <div><label class="block text-xs font-medium text-gray-400 mb-1">CANDIDATE EMAIL</label><input type="email" name="email" class="glass-input" required></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-gray-400 mb-1">EMAIL MESSAGE (Description)</label>
-                            <textarea name="description" rows="2" class="glass-input" required placeholder="Provide interview link or location details..."></textarea>
-                        </div>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div><label class="block text-xs text-gray-400 mb-1">DATE</label><input type="date" name="date" class="glass-input" style="color-scheme: dark;" required></div>
-                            <div><label class="block text-xs text-gray-400 mb-1">TIME</label><input type="time" name="time" class="glass-input" style="color-scheme: dark;" required></div>
-                        </div>
-                        <div>
-                            <label class="block text-xs text-gray-400 mb-1">SELECT HR INTERVIEWER</label>
-                            <select name="hr_emp_id" class="glass-input" style="background-color: #1e1b4b;" required>
-                                {% for hr in hrs %}<option value="{{ hr.emp_id }}">{{ hr.name }} ({{ hr.emp_id }})</option>{% endfor %}
-                            </select>
-                        </div>
-                        <button type="submit" class="w-full glass-btn mt-2">Send Mail & Schedule</button>
-                    </form>
-                </div>
-            </div>
-        </div>
+            <p class="text-sm text-emerald-400"><i class="fa-solid fa-money-bill mr-2"></i> {{ job.salary }}</p>
+        </a>
         {% else %}
         <div class="col-span-3 text-center text-gray-500 py-10">No active job postings.</div>
         {% endfor %}
     </div>
 
-    <!-- Admin Post Job Modal -->
     <div id="postJobModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center">
         <div class="glass-panel p-8 w-full max-w-md relative">
             <button onclick="closeModal('postJobModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
@@ -82,15 +47,28 @@
         </div>
     </div>
 
+    <div id="sendOfferModal" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center">
+        <div class="glass-panel p-8 w-full max-w-md relative border border-emerald-500/30">
+            <button onclick="closeModal('sendOfferModal')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
+            <h3 class="text-2xl font-bold mb-2 text-white">Direct Send Offer</h3>
+            <p class="text-xs text-gray-400 mb-6">Send an immediate, real email to a candidate.</p>
+            <form method="POST" action="{{ url_for('recruit.send_offer') }}" class="space-y-4">
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">CANDIDATE NAME</label><input type="text" name="name" class="glass-input" required></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">CANDIDATE EMAIL</label><input type="email" name="email" class="glass-input" required></div>
+                <div><label class="block text-xs font-medium text-gray-400 mb-1">OFFER MESSAGE / DETAILS</label><textarea name="description" rows="4" class="glass-input" required placeholder="Type the offer details here..."></textarea></div>
+                <button type="submit" class="w-full glass-btn mt-4 !bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/40">Send Official Email</button>
+            </form>
+        </div>
+    </div>
+
     {% else %}
-    <!-- HR View: Pending Scheduled Interviews -->
     <div class="glass-panel p-1 mb-6">
         <h3 class="font-bold text-sm p-4 border-b border-white/10 text-amber-400"><i class="fa-solid fa-calendar mr-2"></i> ACTION REQUIRED: PENDING INTERVIEWS</h3>
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm whitespace-nowrap">
                 <thead>
                     <tr class="text-gray-400 font-medium">
-                        <th class="p-4">Candidate</th>
+                        <th class="p-4">Candidate File</th>
                         <th class="p-4">Role</th>
                         <th class="p-4">Date & Time</th>
                         <th class="p-4 text-right">Actions</th>
@@ -99,27 +77,13 @@
                 <tbody>
                     {% for app in pending_interviews %}
                     <tr class="bg-amber-500/5">
-                        <td class="p-4 font-semibold text-white">{{ app.name }}<br><span class="text-xs font-normal text-gray-400">{{ app.email }}</span></td>
+                        <td class="p-4 font-semibold text-white">{{ app.name }}<br><span class="text-xs font-normal text-gray-400">ID Tracking: #{{ app.id }}</span></td>
                         <td class="p-4 text-cyan-400">{{ app.job.title }}</td>
                         <td class="p-4 text-white font-bold">{{ app.interview_date }} <span class="text-amber-400 ml-2">{{ app.interview_time }}</span></td>
                         <td class="p-4 text-right">
-                            <button onclick="document.getElementById('completeModal-{{app.id}}').classList.remove('hidden')" class="glass py-2 px-4 text-xs font-bold text-emerald-400 bg-emerald-500/20 hover:bg-emerald-500/40 rounded transition shadow-[0_0_10px_rgba(16,185,129,0.2)]"><i class="fa-solid fa-check mr-2"></i> Complete Interview</button>
+                            <button onclick="document.getElementById('completeModal-{{app.id}}').classList.remove('hidden'); document.getElementById('completeModal-{{app.id}}').classList.add('flex');" class="glass py-2 px-4 text-xs font-bold text-emerald-400 bg-emerald-500/20 hover:bg-emerald-500/40 rounded transition shadow-[0_0_10px_rgba(16,185,129,0.2)]"><i class="fa-solid fa-check mr-2"></i> Complete Interview</button>
                         </td>
                     </tr>
-                    
-                    <!-- HR Complete Modal -->
-                    <div id="completeModal-{{app.id}}" class="hidden fixed inset-0 z-50 modal-overlay flex items-center justify-center text-left">
-                        <div class="glass-panel p-8 w-full max-w-sm relative">
-                            <button onclick="document.getElementById('completeModal-{{app.id}}').classList.add('hidden')" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times"></i></button>
-                            <h3 class="text-xl font-bold mb-4 text-white">Complete Selection</h3>
-                            <p class="text-xs text-gray-400 mb-6">Enter how many candidates you successfully selected from this process to deduct from the available job seats.</p>
-                            <form method="POST" action="{{ url_for('recruit.complete_interview', id=app.id) }}">
-                                <label class="block text-xs font-medium text-gray-400 mb-1">CANDIDATES SELECTED</label>
-                                <input type="number" name="selected_count" value="1" min="0" class="glass-input mb-4" required>
-                                <button type="submit" class="w-full glass bg-emerald-500/20 text-emerald-400 font-bold py-3 rounded hover:bg-emerald-500/40">Confirm Completion</button>
-                            </form>
-                        </div>
-                    </div>
                     {% else %}
                     <tr><td colspan="4" class="p-8 text-center text-gray-500">No pending interviews assigned to you.</td></tr>
                     {% endfor %}
@@ -128,7 +92,6 @@
         </div>
     </div>
 
-    <!-- HR View: History Log -->
     <div class="glass-panel p-1 opacity-70 hover:opacity-100 transition">
         <h3 class="font-bold text-sm p-4 border-b border-white/10 text-gray-300"><i class="fa-solid fa-history mr-2"></i> COMPLETED INTERVIEW LOG</h3>
         <div class="overflow-x-auto">
@@ -156,6 +119,24 @@
             </table>
         </div>
     </div>
+    
+    {% for app in pending_interviews %}
+    <div id="completeModal-{{app.id}}" class="hidden fixed inset-0 z-50 modal-overlay items-center justify-center">
+        <div class="glass-panel p-8 w-full max-w-md relative border border-emerald-500/30 text-left">
+            <button onclick="document.getElementById('completeModal-{{app.id}}').classList.add('hidden'); document.getElementById('completeModal-{{app.id}}').classList.remove('flex');" class="absolute top-4 right-4 text-gray-400 hover:text-white"><i class="fa-solid fa-times text-xl"></i></button>
+            <h3 class="text-2xl font-bold mb-2 text-white">Complete Selection</h3>
+            <p class="text-xs text-gray-400 mb-6">Enter how many candidates you successfully selected from this process to deduct from the available job seats.</p>
+            <form method="POST" action="{{ url_for('recruit.complete_interview', id=app.id) }}" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-medium text-gray-400 mb-1">CANDIDATES SELECTED</label>
+                    <input type="number" name="selected_count" value="1" min="0" class="glass-input" required>
+                </div>
+                <button type="submit" class="w-full glass-btn mt-4 !bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/40 border border-emerald-500/50">Confirm Completion</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+
     {% endif %}
 </div>
 {% endblock %}

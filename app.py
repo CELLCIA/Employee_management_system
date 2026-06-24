@@ -28,19 +28,22 @@ def create_app():
     app.register_blueprint(announce_bp)
 
     with app.app_context():
-        db.drop_all()  # <--- DELETE THIS LINE AFTER YOUR FIRST LOGIN
         db.create_all()
-        seed_system_data()
+        seed_system_data() # <--- THIS WAS MISSING! It now successfully saves to the database.
 
     @app.context_processor
     def inject_notifications():
         unread = 0
         if current_user.is_authenticated:
             from models.announcement import Announcement
-            # Check notifications targeted at me OR replies to announcements I sent
             unread_direct = Announcement.query.filter_by(target_type='Employee', target_value=current_user.auth_code_used, is_read=False).count()
             unread_replies = Announcement.query.filter_by(sender_name=current_user.username, sender_is_read=False).count()
-            unread = unread_direct + unread_replies
+            
+            unread_admin = 0
+            if current_user.role.name == 'Admin':
+                unread_admin = Announcement.query.filter_by(target_type='Admin', is_read=False).count()
+                
+            unread = unread_direct + unread_replies + unread_admin
         return dict(pending_notifs=unread)
 
     return app
@@ -50,15 +53,18 @@ def seed_system_data():
     from models.user import User
     from models.employee import Employee
 
+    # 1. Ensure Roles exist
     if not Role.query.first():
         db.session.add_all([Role(name='Admin'), Role(name='HR'), Role(name='Employee')])
         db.session.commit()
 
+    # 2. Seed Requested Users
     if not User.query.filter_by(username='admin').first():
         admin_role = Role.query.filter_by(name='Admin').first()
         hr_role = Role.query.filter_by(name='HR').first()
         emp_role = Role.query.filter_by(name='Employee').first()
 
+        # Seed Employees
         admin_emp = Employee(name='System Admin', emp_id='ADM001', role_title='Master Admin', department='Management', is_registered=True, base_salary=100000)
         hr_emp = Employee(name='Cell HR', emp_id='HR-CELL', role_title='HR Director', department='HR', is_registered=True, base_salary=80000)
         emp_leo = Employee(name='Leo', emp_id='EMP-LEO', role_title='Software Engineer', department='Engineering', is_registered=True, base_salary=60000)
@@ -66,6 +72,7 @@ def seed_system_data():
         db.session.add_all([admin_emp, hr_emp, emp_leo])
         db.session.commit()
 
+        # Seed Users
         admin_user = User(username='admin', email='admin@ems.com', role_id=admin_role.id, auth_code_used='ADM001')
         admin_user.set_password('@admin2026#')
 

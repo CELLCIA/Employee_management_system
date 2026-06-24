@@ -12,9 +12,18 @@ leave_bp = Blueprint('leave', __name__, url_prefix='/leave')
 def leave_management():
     view_type = request.args.get('view')
     
-    if current_user.role.name in ['Admin', 'HR'] and view_type != 'my_data':
+    if current_user.role.name == 'Admin':
+        # Admin sees everything
         requests = LeaveRequest.query.order_by(LeaveRequest.created_at.desc()).all()
+    elif current_user.role.name == 'HR':
+        if view_type == 'my_data':
+            # HR sees only their own data
+            requests = LeaveRequest.query.filter_by(name=current_user.username).order_by(LeaveRequest.created_at.desc()).all()
+        else:
+            # HR sees ONLY Employee team data (Hides other HR leaves)
+            requests = LeaveRequest.query.filter(LeaveRequest.department != 'HR').order_by(LeaveRequest.created_at.desc()).all()
     else:
+        # Employees see only their own data
         requests = LeaveRequest.query.filter_by(name=current_user.username).order_by(LeaveRequest.created_at.desc()).all()
         
     return render_template('leave_management.html', requests=requests, view_type=view_type)
@@ -43,9 +52,7 @@ def apply_leave():
 def update_leave(id, action):
     leave_req = LeaveRequest.query.get_or_404(id)
     
-    # Check if applicant is HR
-    emp = Employee.query.filter_by(emp_id=leave_req.emp_id).first()
-    is_hr_leave = (emp and emp.department == 'HR') or leave_req.department == 'HR'
+    is_hr_leave = leave_req.department == 'HR'
 
     # STRICT LEAVE APPROVAL LOGIC
     if current_user.role.name == 'Admin' and not is_hr_leave:
@@ -53,7 +60,7 @@ def update_leave(id, action):
         return redirect(url_for('leave.leave_management'))
         
     if current_user.role.name == 'HR' and is_hr_leave:
-        flash('HR cannot approve their own leaves. Admin must approve HR leaves.', 'danger')
+        flash('HR cannot approve HR leaves. Admin must approve HR leaves.', 'danger')
         return redirect(url_for('leave.leave_management'))
 
     if action == 'approve':
